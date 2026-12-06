@@ -54,8 +54,6 @@ For machine-specific or personal settings, edit `~/.zshrc.local`. This file is s
 
 Anything other tools append to `~/.zshrc` runs after all of the above.
 
-**Upgrading**: after pulling changes that add or rename linked files, re-run `./install.sh` to refresh the symlinks.
-
 ## Applying Changes
 
 After installation or making changes, restart your terminal or run:
