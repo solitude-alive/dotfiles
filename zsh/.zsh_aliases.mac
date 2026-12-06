@@ -1,18 +1,8 @@
-# clear
-alias c="clear"
+# macOS-specific aliases
+# Shared aliases live in .zsh_aliases.common
 
-# ls commands
-alias ll="ls -alF"
-alias la="ls -A"
-alias l="ls -CF"
-
-# remove, copy, and move with confirmation
-alias rm="rm -i"
-alias cp="cp -i"
-alias mv="mv -i"
-
-# python3
-alias python='python3'
+# move files to macOS Trash instead of permanent deletion
+alias del="trash"
 
 # caffeinate - prevent Mac from sleeping
 alias coffee="caffeinate -ims"                                                           # keep awake, display can sleep
@@ -23,8 +13,12 @@ alias coffee-grande="echo '☕ Stay awake for 2 hours' && caffeinate -ims -t 720
 alias coffee-venti="echo '☕ Stay awake for 4 hours' && caffeinate -ims -t 14400"         # 4 hours
 alias coffee-decaf="pmset -g assertions"                                                 # check sleep assertions
 
-# custom minutes: coffee-brew 45
+# custom minutes: coffee-brew <minutes>
 coffee-brew() {
+  if [[ $# -ne 1 || ! "$1" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Usage: coffee-brew <positive_minutes>" >&2
+    return 1
+  fi
   echo "☕ Stay awake for $1 min"
   caffeinate -ims -t $(( $1 * 60 ))
 }

@@ -36,8 +36,9 @@ The script will:
 ## Files
 
 - `init.zsh`: Main Zsh configuration entry point, loaded by `~/.zshrc`
-- `.zsh_aliases`: Custom command aliases
-- `.p10k.zsh`: Powerlevel10k theme configuration
+- `.zsh_aliases.common`: Shared cross-platform command aliases loaded by `init.zsh`
+- `.zsh_aliases.mac` / `.zsh_aliases.linux`: Platform-specific command aliases (linked to `~/.zsh_aliases`)
+- `.p10k.mac.zsh` / `.p10k.linux.zsh`: Platform-specific Powerlevel10k theme configuration (linked to `~/.p10k.zsh`)
 - `install.sh`: Installation script that sets up everything automatically
 
 ## Customization

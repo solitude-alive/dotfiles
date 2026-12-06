@@ -81,12 +81,12 @@ fi
 echo "Installing/updating plugins..."
 # Plugin: Auto Suggestions
 if [ ! -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]; then
-  git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
+  git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
 fi
 
 # Plugin: Syntax Highlighting
 if [ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]; then
-  git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
+  git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
 fi
 
 # --- 6. Link platform-specific configuration files ---
@@ -105,7 +105,7 @@ else
 fi
 
 # sanity check: source files must exist
-for src in "$ALIASES_SRC" "$P10K_SRC"; do
+for src in "$CURRENT_DIR/.zsh_aliases.common" "$ALIASES_SRC" "$P10K_SRC"; do
   if [ ! -f "$src" ]; then
     echo "missing config file: $src" >&2
     exit 1

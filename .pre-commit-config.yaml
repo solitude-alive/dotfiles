@@ -36,12 +36,18 @@ repos:
         language: system
         files: '\.sh$'
 
+      - id: zsh-syntax
+        name: zsh syntax check (zsh -n)
+        entry: zsh -c 'rc=0; for f in "$@"; do zsh -n "$f" || rc=1; done; exit $rc' --
+        language: system
+        files: '(\.zsh$|(^|/)\.zsh_aliases(\.(common|linux|mac))?$)'
+
   # Static Analysis: Checks for logic errors (e.g., unquoted variables)
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.11.0.1
     hooks:
       - id: shellcheck
-        exclude: '^tests/.*\.bats$' # .bats syntax is not pure bash
+        exclude: '(^tests/.*\.bats$|\.zsh$)' # .bats and .zsh are not bash
 
   # Auto-formatting: Standardize shell script style
   - repo: https://github.com/scop/pre-commit-shfmt
@@ -49,7 +55,7 @@ repos:
     hooks:
       - id: shfmt
         args: ["-w", "-i", "2"] # Write changes to file (-w), indent with 2 spaces (-i 2)
-        exclude: '^tests/.*\.bats$' # bats @test blocks are not standard shell syntax
+        exclude: '(^tests/.*\.bats$|\.zsh$)' # bats and zsh syntax are not supported by shfmt
 
   # ------------------------------------------------------------------
   # 3. Python Tools
