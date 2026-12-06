@@ -93,6 +93,7 @@ fi
 echo "Linking configuration files..."
 
 # pick source files by OS
+COMMON_ALIASES_SRC="$CURRENT_DIR/.zsh_aliases.common"
 if [[ "$OSTYPE" == "darwin"* ]]; then
   ALIASES_SRC="$CURRENT_DIR/.zsh_aliases.mac"
   P10K_SRC="$CURRENT_DIR/.p10k.mac.zsh"
@@ -105,26 +106,27 @@ else
 fi
 
 # sanity check: source files must exist
-for src in "$CURRENT_DIR/.zsh_aliases.common" "$ALIASES_SRC" "$P10K_SRC"; do
+for src in "$COMMON_ALIASES_SRC" "$ALIASES_SRC" "$P10K_SRC"; do
   if [ ! -f "$src" ]; then
     echo "missing config file: $src" >&2
     exit 1
   fi
 done
 
-# backup .zsh_aliases
-if [ -f "$HOME/.zsh_aliases" ] && [ ! -L "$HOME/.zsh_aliases" ]; then
-  echo "Backing up existing .zsh_aliases to .zsh_aliases.backup.TIMESTAMP"
-  mv "$HOME/.zsh_aliases" "$HOME/.zsh_aliases.backup.$(date +%s)"
-fi
-# backup .p10k.zsh
-if [ -f "$HOME/.p10k.zsh" ] && [ ! -L "$HOME/.p10k.zsh" ]; then
-  mv "$HOME/.p10k.zsh" "$HOME/.p10k.zsh.backup.$(date +%s)"
-fi
+# Back up a real file (not symlink) at $2, then link $1 -> $2
+link_with_backup() {
+  local src="$1" dst="$2" backup
+  if [ -f "$dst" ] && [ ! -L "$dst" ]; then
+    backup="$dst.backup.$(date +%s)"
+    echo "Backing up existing $dst to $backup"
+    mv "$dst" "$backup"
+  fi
+  ln -sf "$src" "$dst"
+}
 
-## Create a symlink to use the platform-specific configuration from your repository
-ln -sf "$ALIASES_SRC" "$HOME/.zsh_aliases"
-ln -sf "$P10K_SRC" "$HOME/.p10k.zsh"
+link_with_backup "$COMMON_ALIASES_SRC" "$HOME/.zsh_aliases.common"
+link_with_backup "$ALIASES_SRC" "$HOME/.zsh_aliases"
+link_with_backup "$P10K_SRC" "$HOME/.p10k.zsh"
 
 # --- 7. Create .zshrc entrypoint ---
 ZSHRC_FILE="$HOME/.zshrc"

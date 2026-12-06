@@ -48,6 +48,13 @@ teardown() {
   fi
 }
 
+@test "links the shared aliases file" {
+  run ./zsh/install.sh
+  [ "$status" -eq 0 ]
+  [ -L "$HOME/.zsh_aliases.common" ]
+  [[ "$(readlink "$HOME/.zsh_aliases.common")" == *"/zsh/.zsh_aliases.common" ]]
+}
+
 # ---------------------------------------------------------------
 # .zshrc / .zshrc.local generation
 # ---------------------------------------------------------------
@@ -75,6 +82,34 @@ teardown() {
 }
 
 # ---------------------------------------------------------------
+# init.zsh runtime (smoke test)
+# ---------------------------------------------------------------
+
+@test "init.zsh loads aliases and keeps .zshrc.local scoping intact" {
+  command -v zsh >/dev/null || skip "zsh not installed"
+  run ./zsh/install.sh
+  [ "$status" -eq 0 ]
+
+  # Stub OMZ entrypoint: setup_test_home only creates empty dirs.
+  : >"$HOME/.oh-my-zsh/oh-my-zsh.sh"
+  # Regression guard: typeset in .zshrc.local must stay global, which
+  # breaks if init.zsh ever sources it from inside a function.
+  cat >"$HOME/.zshrc.local" <<'EOF'
+typeset SMOKE_MARKER=1
+typeset -U path
+path+=(/dotfiles-smoke)
+EOF
+
+  # shellcheck disable=SC2016 # expanded by zsh, not bash
+  run zsh -c 'source ~/.zshrc
+    alias ll >/dev/null &&
+    [[ $SMOKE_MARKER == 1 ]] &&
+    (( ${path[(I)/dotfiles-smoke]} ))'
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"[dotfiles] warning"* ]]
+}
+
+# ---------------------------------------------------------------
 # Idempotency & recovery
 # ---------------------------------------------------------------
 
@@ -85,6 +120,7 @@ teardown() {
   run ./zsh/install.sh
   [ "$status" -eq 0 ]
 
+  [ -L "$HOME/.zsh_aliases.common" ]
   [ -L "$HOME/.zsh_aliases" ]
   [ -L "$HOME/.p10k.zsh" ]
 }
@@ -138,6 +174,19 @@ teardown() {
   # Always restore BEFORE asserting, so a failure doesn't leave the
   # working tree broken on a dev's machine if they ran this locally.
   mv "$hidden" "$platform_file"
+
+  [ "$status_code" -ne 0 ]
+}
+
+@test "exits non-zero when the shared aliases file is missing" {
+  common_file="zsh/.zsh_aliases.common"
+  hidden="${common_file}.hidden_for_test"
+
+  mv "$common_file" "$hidden"
+  run ./zsh/install.sh
+  status_code="$status"
+  # Restore before asserting (see above).
+  mv "$hidden" "$common_file"
 
   [ "$status_code" -ne 0 ]
 }
